@@ -1,0 +1,14 @@
+{
+  "name": "jarvis-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "JARVIS web edge: serves the built dashboard and proxies /api and /ws to the Python backend.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node server/index.mjs"
+  }
+}

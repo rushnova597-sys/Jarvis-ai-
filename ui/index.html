@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-state="idle" data-lang="hinglish">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#03101a">
+  <meta name="description" content="JARVIS - voice assistant control deck">
+  <title>JARVIS</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="hud" id="hud">
+
+    <header class="hud__bar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">JARVIS</span>
+      </div>
+      <div class="hud__bar-actions">
+        <span class="chip chip--live" id="chip-connection" data-chip="connection">
+          <span class="chip__dot" aria-hidden="true"></span>
+          <span class="chip__text" data-i18n="telemetry.connecting">Connecting</span>
+        </span>
+        <button type="button" class="icon-btn" id="settings-toggle"
+                aria-controls="settings-panel" aria-expanded="false"
+                data-i18n-aria="settings.title" aria-label="Settings">
+          <span class="icon-btn__glyph" aria-hidden="true">&#9881;</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+
+      <section class="reactor" id="reactor" aria-label="JARVIS core">
+        <svg class="reactor__svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="reactor-core" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#d8fdff" stop-opacity="0.95"/>
+              <stop offset="45%" stop-color="#2ff3ff" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#2ff3ff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle class="reactor__halo" cx="100" cy="100" r="94"/>
+          <circle class="reactor__ring reactor__ring--outer" cx="100" cy="100" r="80"/>
+          <circle class="reactor__ring reactor__ring--mid" cx="100" cy="100" r="64"/>
+          <circle class="reactor__core" cx="100" cy="100" r="46" fill="url(#reactor-core)"/>
+          <g class="reactor__ticks">
+            <line x1="100" y1="8" x2="100" y2="20"/>
+            <line x1="100" y1="180" x2="100" y2="192"/>
+            <line x1="8" y1="100" x2="20" y2="100"/>
+            <line x1="180" y1="100" x2="192" y2="100"/>
+            <line x1="35" y1="35" x2="43" y2="43"/>
+            <line x1="157" y1="157" x2="165" y2="165"/>
+            <line x1="35" y1="165" x2="43" y2="157"/>
+            <line x1="157" y1="43" x2="165" y2="35"/>
+          </g>
+        </svg>
+        <div class="reactor__caption">
+          <span class="reactor__state" id="state-label">Idle</span>
+          <span class="reactor__detail" id="state-detail" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="meter" aria-label="Audio visualiser">
+        <canvas id="waveform" class="meter__canvas" height="72"></canvas>
+        <p class="meter__note" id="meter-note"></p>
+      </section>
+
+      <section class="telemetry" aria-label="Diagnostics">
+        <span class="chip" data-chip="mic"><span class="chip__dot" aria-hidden="true"></span><span class="chip__text" data-i18n="telemetry.mic">Mic</span></span>
+        <span class="chip" data-chip="tts"><span class="chip__dot" aria-hidden="true"></span><span class="chip__text" data-i18n="telemetry.tts">Voice</span></span>
+        <span class="chip" data-chip="llm"><span class="chip__dot" aria-hidden="true"></span><span class="chip__text" data-i18n="telemetry.llm">AI brain</span></span>
+      </section>
+
+      <section class="transcript" id="transcript" aria-live="polite" aria-label="Conversation"></section>
+
+    </main>
+
+    <footer class="controls">
+      <button type="button" class="mic" id="mic"
+              aria-pressed="false"
+              data-i18n-aria="mic.start" aria-label="Start listening">
+        <span class="mic__ring" aria-hidden="true"></span>
+        <span class="mic__glyph" aria-hidden="true">&#127908;</span>
+        <span class="mic__hint" id="mic-hint"></span>
+      </button>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="sr-only" for="text-input" data-i18n="input.label">Message</label>
+        <input type="text" id="text-input" class="composer__input" maxlength="1000"
+               data-i18n-placeholder="input.placeholder"
+               placeholder="Type a command for JARVIS">
+        <button type="submit" class="composer__send" data-i18n="input.send">Send</button>
+      </form>
+    </footer>
+  </div>
+
+  <aside class="panel" id="settings-panel" hidden aria-label="Settings">
+    <div class="panel__head">
+      <h2 class="panel__title" data-i18n="settings.title">Settings</h2>
+      <button type="button" class="icon-btn" id="settings-close"
+              data-i18n-aria="settings.close" aria-label="Close settings">
+        <span class="icon-btn__glyph" aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="panel__body">
+      <fieldset class="field">
+        <legend data-i18n="settings.interfaceLanguage">Interface language</legend>
+        <div class="segmented" id="ui-language">
+          <label class="segmented__item"><input type="radio" name="ui-language" value="en"><span data-i18n="lang.en">English</span></label>
+          <label class="segmented__item"><input type="radio" name="ui-language" value="hi"><span data-i18n="lang.hi">Hindi</span></label>
+          <label class="segmented__item"><input type="radio" name="ui-language" value="hinglish"><span data-i18n="lang.hinglish">Hinglish</span></label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label class="field__label" for="recog-language" data-i18n="settings.recogniserLanguage">Speech recognition language</label>
+        <select id="recog-language" class="select">
+          <option value="en-IN">English (India)</option>
+          <option value="hi-IN">Hindi (India)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="speech-rate">
+          <span data-i18n="settings.rate">Speaking speed</span>
+          <output id="speech-rate-out" for="speech-rate">0.95</output>
+        </label>
+        <input type="range" id="speech-rate" min="0.5" max="2" step="0.05" value="0.95">
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="speech-pitch">
+          <span data-i18n="settings.pitch">Voice pitch</span>
+          <output id="speech-pitch-out" for="speech-pitch">0.85</output>
+        </label>
+        <input type="range" id="speech-pitch" min="0.5" max="2" step="0.05" value="0.85">
+      </div>
+
+      <div class="field field--row">
+        <label class="switch">
+          <input type="checkbox" id="wake-word" checked>
+          <span data-i18n="settings.wakeWord">Require "Hey JARVIS"</span>
+        </label>
+      </div>
+
+      <div class="field field--row">
+        <label class="switch">
+          <input type="checkbox" id="continuous">
+          <span data-i18n="settings.continuous">Continuous listening</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <p class="field__note" id="capability-note"></p>
+      </div>
+
+      <div class="field field--actions">
+        <button type="button" class="btn" id="reconnect" data-i18n="settings.reconnect">Reconnect</button>
+        <button type="button" class="btn btn--ghost" id="test-voice" data-i18n="settings.testVoice">Test voice</button>
+        <button type="button" class="btn btn--ghost" id="clear-transcript" data-i18n="settings.clear">Clear conversation</button>
+      </div>
+
+      <p class="field__note" id="storage-note" hidden data-i18n="settings.storageUnavailable">This device cannot persist settings, so they reset on reload.</p>
+    </div>
+  </aside>
+
+  <noscript>
+    <p class="noscript">JARVIS needs JavaScript enabled to run the control deck.</p>
+  </noscript>
+
+  <script src="./i18n.js" defer></script>
+  <script src="./voice.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
