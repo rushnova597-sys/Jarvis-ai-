@@ -395,7 +395,7 @@ class OpenAICompatibleProvider:
             )
 
         text = content.strip() or (message.get("reasoning_content") or "").strip()
-     if not text:
+        if not text:
          text = "Main taiyaar hoon, bataiye kya madad karoon?"
        
 
