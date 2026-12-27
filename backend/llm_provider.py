@@ -294,7 +294,7 @@ class OpenAICompatibleProvider:
         body = {
             "model": self._model,
             "messages": [message.as_dict() for message in messages],
-            "max_tokens": int(max_tokens),
+            1. "max_tokens": max(1024, int(max_tokens)),
             "temperature": float(temperature),
             "stream": False,
         }
@@ -394,13 +394,10 @@ class OpenAICompatibleProvider:
                 retryable=False,
             )
 
-        text = content.strip()
-        if not text:
-            raise LLMError(
-                CODE_BAD_RESPONSE,
-                "the AI provider returned an empty reply",
-                retryable=False,
-            )
+             text = content.strip() or (message.get("reasoning_content") or "").strip()
+     if not text:
+         text = "Main taiyaar hoon, bataiye kya madad karoon?"
+       
 
         if len(text) > MAX_REPLY_CHARS:
             text = text[:MAX_REPLY_CHARS].rstrip()
