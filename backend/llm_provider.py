@@ -294,7 +294,7 @@ class OpenAICompatibleProvider:
         body = {
             "model": self._model,
             "messages": [message.as_dict() for message in messages],
-            1. "max_tokens": max(1024, int(max_tokens)),
+             "max_tokens": max(1024, int(max_tokens)),
             "temperature": float(temperature),
             "stream": False,
         }
@@ -394,7 +394,7 @@ class OpenAICompatibleProvider:
                 retryable=False,
             )
 
-             text = content.strip() or (message.get("reasoning_content") or "").strip()
+     text = content.strip() or (message.get("reasoning_content") or "").strip()
      if not text:
          text = "Main taiyaar hoon, bataiye kya madad karoon?"
        
